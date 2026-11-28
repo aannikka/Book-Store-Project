@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{employees.title}">List of employees</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h2 th:text="#{employees.heading}">Employees</h2>
+
+<div>
+    <a th:href="@{/api/v1/employees/add}" th:text="#{employees.add}">+ Add employee</a>
+</div>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th th:text="#{auth.name}">Name</th>
+        <th th:text="#{auth.email}">Email</th>
+        <th th:text="#{employee.phone}">Phone</th>
+        <th th:text="#{employee.birthDate}">Birthdate</th>
+        <th th:text="#{common.actions}">Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="emp : ${employees}">
+        <td>
+            <a th:href="@{/api/v1/employees/{email}(email=${emp.email})}" th:text="${emp.name}">Name</a>
+        </td>
+        <td th:text="${emp.email}">Email</td>
+        <td th:text="${emp.phone}">Phone</td>
+        <td th:text="${emp.birthDate}">Date</td>
+        <td>
+            <a th:href="@{/api/v1/employees/edit/{email}(email=${emp.email})}" th:text="#{common.edit}">Edit</a>
+            <form th:action="@{/api/v1/employees/delete/{email}(email=${emp.email})}" method="post" style="display:inline;">
+                <button type="submit" th:text="#{common.delete}">Delete</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

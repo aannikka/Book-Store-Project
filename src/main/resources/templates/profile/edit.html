@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{profile.editTitle}">Edit profile</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h2 th:text="#{profile.editTitle}">Edit profile</h2>
+
+<form th:action="@{/profile/edit}" method="post" style="display: flex; flex-direction: column; gap: 12px; max-width: 400px;">
+    <div>
+        <label><span th:text="#{auth.email}">Email</span>:</label><br/>
+        <input type="email" th:value="${user.email}" readonly style="background-color: #eee;"/>
+    </div>
+
+    <div>
+        <label><span th:text="#{auth.name}">Name</span>:</label><br/>
+        <input type="text" name="name" th:value="${user.name}" required/>
+    </div>
+
+    <div>
+        <label th:text="#{profile.newPassword}">New password (leave blank to keep unchanged):</label><br/>
+        <input type="password" name="password"/>
+    </div>
+
+    <div th:if="${isEmployee}">
+        <label><span th:text="#{profile.phone}">Phone</span>:</label><br/>
+        <input type="text" name="phone" th:value="${user.phone}" required/>
+    </div>
+
+    <div th:if="${isEmployee}">
+        <label><span th:text="#{profile.birthDate}">Birthdate</span>:</label><br/>
+        <input type="date" name="birthDate"
+               th:value="${user.birthDate != null ? #temporals.format(user.birthDate, 'yyyy-MM-dd') : ''}" required/>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 10px;">
+        <button type="submit" th:text="#{common.save}">Save</button>
+        <a th:href="@{/profile}" th:text="#{common.cancel}">Cancel</a>
+    </div>
+</form>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<header th:fragment="navbar">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <nav style="display: flex; gap: 15px; align-items: center; padding: 10px; border-bottom: 1px solid #ccc;">
+        <a th:href="@{/api/v1/books}" th:text="#{nav.books}">Books</a>
+
+        <!-- ROLE_CUSTOMER -->
+        <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/cart}" th:text="#{nav.cart}">Cart</a>
+        <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/api/v1/orders/my}" th:text="#{nav.myOrders}">My orders</a>
+
+        <!-- ROLE_EMPLOYEE -->
+        <a sec:authorize="hasRole('EMPLOYEE')" th:href="@{/api/v1/books/add}" th:text="#{nav.addBook}">+ Add book</a>
+        <a sec:authorize="hasRole('EMPLOYEE')" th:href="@{/api/v1/orders}" th:text="#{nav.allOrders}">All orders</a>
+        <a sec:authorize="hasRole('EMPLOYEE')" th:href="@{/api/v1/clients}" th:text="#{nav.clients}">Clients</a>
+        <a sec:authorize="hasRole('EMPLOYEE')" th:href="@{/api/v1/employees}" th:text="#{nav.employees}">Employees</a>
+
+        <span style="margin-left: auto;">
+            <a th:href="@{''(lang='en')}">EN</a> |
+            <a th:href="@{''(lang='uk')}">UA</a>
+        </span>
+
+        <!-- Profile / Logout -->
+        <div sec:authorize="isAuthenticated()" style="display: flex; gap: 10px; align-items: center;">
+            <span sec:authentication="name">User</span>
+            <a th:href="@{/profile}" th:text="#{nav.profile}">Profile</a>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" th:text="#{nav.logout}">Exit</button>
+            </form>
+        </div>
+
+        <div sec:authorize="isAnonymous()" style="display: flex; gap: 10px;">
+            <a th:href="@{/login}" th:text="#{nav.login}">Log in</a>
+            <a th:href="@{/register}" th:text="#{nav.register}">Register</a>
+        </div>
+    </nav>
+</header>
+</html>

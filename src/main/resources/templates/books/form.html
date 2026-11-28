@@ -1,0 +1,88 @@
+<!--/*@thymesVar id="book" type="com.epam.rd.autocode.spring.project.dto.BookDTO"*/-->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{book.form.title}">Book Form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h2 th:text="#{book.form.heading}">Create / Edit Book</h2>
+
+<form th:action="@{${isNew ? '/api/v1/books/add' : '/api/v1/books/edit/' + book.name}}"
+      th:object="${book}"
+      method="post">
+
+    <div>
+        <label th:text="#{book.name}">Title:</label>
+        <input type="text" th:field="*{name}" />
+        <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color:red;">Error</span>
+    </div>
+
+    <div>
+        <label th:text="#{book.genre}">Genre:</label>
+        <input type="text" th:field="*{genre}" />
+        <span th:if="${#fields.hasErrors('genre')}" th:errors="*{genre}" style="color:red;">Error</span>
+    </div>
+
+    <div>
+        <label th:text="#{book.ageGroup}">Age Group:</label>
+        <select th:field="*{ageGroup}">
+            <option th:each="age : ${T(com.epam.rd.autocode.spring.project.model.enums.AgeGroup).values()}"
+                    th:value="${age.name()}"
+                    th:text="#{'ageGroup.' + ${age.name()}}">CHILD</option>
+        </select>
+    </div>
+
+    <div>
+        <label th:text="#{book.price}">Price:</label>
+        <input type="number" step="0.01" name="price" th:value="${book.price}" />
+        <span th:if="${#fields.hasErrors('price')}" th:errors="*{price}" style="color:red;">Error</span>
+    </div>
+
+    <div>
+        <label th:text="#{book.publicationDate}">Publication Date:</label>
+        <input type="date" name="publicationDate"
+               th:value="${book.publicationDate != null ? #temporals.format(book.publicationDate, 'yyyy-MM-dd') : ''}" />
+        <span th:if="${#fields.hasErrors('publicationDate')}" th:errors="*{publicationDate}" style="color:red;">Error</span>
+    </div>
+
+    <div>
+        <label th:text="#{book.author}">Author:</label>
+        <input type="text" th:field="*{author}" />
+        <span th:if="${#fields.hasErrors('author')}" th:errors="*{author}" style="color:red;">Error</span>
+    </div>
+
+    <div>
+        <label th:text="#{book.pages}">Number of Pages:</label>
+        <input type="number" th:field="*{pages}" />
+        <span th:if="${#fields.hasErrors('pages')}" th:errors="*{pages}" style="color:red;">Error</span>
+    </div>
+
+    <div>
+        <label th:text="#{book.language}">Language:</label>
+        <select th:field="*{language}">
+            <option th:each="lang : ${T(com.epam.rd.autocode.spring.project.model.enums.Language).values()}"
+                    th:value="${lang.name()}"
+                    th:text="#{'language.' + ${lang.name()}}">ENGLISH</option>
+        </select>
+    </div>
+
+    <div>
+        <label th:text="#{book.characteristics}">Characteristics:</label>
+        <textarea th:field="*{characteristics}"></textarea>
+        <span th:if="${#fields.hasErrors('characteristics')}" th:errors="*{characteristics}" style="color:red;">Error</span>
+    </div>
+
+    <div>
+        <label th:text="#{book.description}">Description:</label>
+        <textarea th:field="*{description}"></textarea>
+        <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}" style="color:red;">Error</span>
+    </div>
+
+    <button type="submit" th:text="#{common.save}">Save</button>
+</form>
+</body>
+</html>

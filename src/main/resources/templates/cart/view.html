@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{cart.title}">Cart</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h2 th:text="#{cart.heading}">Your cart</h2>
+
+<div th:if="${#maps.isEmpty(cartItems)}">
+    <p th:text="#{cart.empty}">Cart is empty</p>
+    <a th:href="@{/api/v1/books}" th:text="#{nav.books}">Go to books</a>
+</div>
+
+<div th:if="${!#maps.isEmpty(cartItems)}">
+    <table border="1" style="width: 100%; border-collapse: collapse;">
+        <thead>
+        <tr>
+            <th th:text="#{book.name}">Book</th>
+            <th th:text="#{book.price}">Price</th>
+            <th th:text="#{cart.quantity}">Quantity</th>
+            <th th:text="#{common.actions}">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="entry : ${cartItems}">
+            <td th:text="${entry.key.name}">Book Title</td>
+            <td th:text="${entry.key.price}">0.00</td>
+            <td>
+                <form th:action="@{/cart/update}" method="post" style="display: flex; gap: 6px; align-items: center;">
+                    <input type="hidden" name="bookName" th:value="${entry.key.name}"/>
+                    <input type="number" name="quantity" min="1" th:value="${entry.value}" style="width: 60px;"/>
+                    <button type="submit" th:text="#{common.save}">Save</button>
+                </form>
+            </td>
+            <td>
+                <form th:action="@{/cart/remove}" method="post" style="display:inline;">
+                    <input type="hidden" name="bookName" th:value="${entry.key.name}"/>
+                    <button type="submit" th:text="#{common.delete}">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h3>
+        <span th:text="#{cart.total}">Sum:</span>
+        <span th:text="${totalPrice}">0.00</span>
+    </h3>
+
+    <form th:action="@{/cart/checkout}" method="post">
+        <button type="submit" th:text="#{cart.checkout}">Place an order</button>
+    </form>
+</div>
+</body>
+</html>

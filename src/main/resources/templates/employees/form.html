@@ -1,0 +1,46 @@
+<!--/*@thymesVar id="employee" type="com.epam.rd.autocode.spring.project.dto.EmployeeDTO"*/-->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{employee.form.title}">Employee form</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h2 th:text="#{employee.form.heading}">Employee info</h2>
+
+<form th:action="@{${isNew ? '/api/v1/employees/add' : '/api/v1/employees/edit/' + employee.email}}"
+      th:object="${employee}"
+      method="post">
+    <div>
+        <label th:text="#{auth.name}">Name:</label>
+        <input type="text" th:field="*{name}" />
+        <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color:red;">Error</span>
+    </div>
+    <div>
+        <label th:text="#{auth.email}">Email:</label>
+        <input type="email" th:field="*{email}" th:readonly="${!isNew}" />
+        <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" style="color:red;">Error</span>
+    </div>
+    <div>
+        <label th:text="#{auth.password}">Password:</label>
+        <input type="password" th:field="*{password}" />
+        <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}" style="color:red;">Error</span>
+    </div>
+    <div>
+        <label th:text="#{employee.phone}">Phone:</label>
+        <input type="text" th:field="*{phone}" />
+        <span th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}" style="color:red;">Error</span>
+    </div>
+    <div>
+        <label th:text="#{employee.birthDate}">Birthdate:</label>
+        <input type="date" name="birthDate"
+               th:value="${employee.birthDate != null ? #temporals.format(employee.birthDate, 'yyyy-MM-dd') : ''}" />
+        <span th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}" style="color:red;">Error</span>
+    </div>
+    <button type="submit" th:text="#{common.save}">Save</button>
+</form>
+</body>
+</html>

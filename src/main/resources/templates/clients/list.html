@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{client.list.title}">List of clients</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h2 th:text="#{client.list.heading}">List of clients</h2>
+
+<div sec:authorize="hasRole('EMPLOYEE')" style="margin-bottom: 15px;">
+    <a th:href="@{/api/v1/clients/add}" th:text="#{client.add.button}">+ Add client</a>
+</div>
+
+<table border="1" style="width: 100%; border-collapse: collapse;">
+    <thead>
+    <tr>
+        <th th:text="#{auth.name}">Name</th>
+        <th th:text="#{auth.email}">Email</th>
+        <th th:text="#{client.balance}">Balance</th>
+        <th th:text="#{client.status}">Status</th>
+        <th th:text="#{common.actions}">Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="client : ${clients}">
+        <td>
+            <a th:href="@{/api/v1/clients/{email}(email=${client.email})}" th:text="${client.name}">Name</a>
+        </td>
+        <td th:text="${client.email}">john@example.com</td>
+        <td th:text="${client.balance}">0.00</td>
+        <td>
+            <span th:if="${blockedEmails != null and blockedEmails.contains(client.email)}"
+                  style="color: red; font-weight: bold;"
+                  th:text="#{client.status.blocked}">Blocked</span>
+            <span th:unless="${blockedEmails != null and blockedEmails.contains(client.email)}"
+                  style="color: green;"
+                  th:text="#{client.status.active}">Active</span>
+        </td>
+        <td>
+            <div sec:authorize="hasRole('EMPLOYEE')" style="display: flex; gap: 8px; align-items: center;">
+                <a th:href="@{/api/v1/clients/edit/{email}(email=${client.email})}" th:text="#{common.edit}">Edit</a>
+
+                <form th:unless="${blockedEmails != null and blockedEmails.contains(client.email)}"
+                      th:action="@{/api/v1/clients/block/{email}(email=${client.email})}" method="post" style="display:inline;">
+                    <button type="submit" th:text="#{client.block}">Block</button>
+                </form>
+
+                <form th:if="${blockedEmails != null and blockedEmails.contains(client.email)}"
+                      th:action="@{/api/v1/clients/unblock/{email}(email=${client.email})}" method="post" style="display:inline;">
+                    <button type="submit" th:text="#{client.unblock}">Unblock</button>
+                </form>
+
+                <form th:action="@{/api/v1/clients/delete/{email}(email=${client.email})}" method="post" style="display:inline;">
+                    <button type="submit" th:text="#{common.delete}">Delete</button>
+                </form>
+            </div>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${book.name}">Book details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h1 th:text="${book.name}">Book Name</h1>
+<p><strong><span th:text="#{book.author}">Author</span>:</strong> <span th:text="${book.author}">Author</span></p>
+<p><strong><span th:text="#{book.genre}">Genre</span>:</strong> <span th:text="${book.genre}">Genre</span></p>
+<p>
+    <strong><span th:text="#{book.ageGroup}">Age group</span>:</strong>
+    <span th:if="${book.ageGroup != null}" th:text="#{'ageGroup.' + ${book.ageGroup.name()}}">Adult</span>
+</p>
+<p><strong><span th:text="#{book.price}">Price</span>:</strong> <span th:text="${book.price}">Price</span></p>
+<p><strong><span th:text="#{book.publicationDate}">Publication Date</span>:</strong> <span th:text="${book.publicationDate}">Date</span></p>
+<p><strong><span th:text="#{book.pages}">Pages</span>:</strong> <span th:text="${book.pages}">Pages</span></p>
+<p>
+    <strong><span th:text="#{book.language}">Language</span>:</strong>
+    <span th:if="${book.language != null}" th:text="#{'language.' + ${book.language.name()}}">English</span>
+</p>
+<p><strong><span th:text="#{book.characteristics}">Characteristics</span>:</strong> <span th:text="${book.characteristics}">Characteristics</span></p>
+<p><strong><span th:text="#{book.description}">Description</span>:</strong> <span th:text="${book.description}">Description</span></p>
+
+<form sec:authorize="hasRole('ROLE_CUSTOMER')" th:action="@{/cart/add}" method="post">
+    <input type="hidden" name="bookName" th:value="${book.name}"/>
+    <button type="submit" th:text="#{book.buy}">Add to cart</button>
+</form>
+
+<a th:href="@{/api/v1/books}" th:text="#{common.back}">Back to list</a>
+</body>
+</html>

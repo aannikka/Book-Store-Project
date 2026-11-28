@@ -1,0 +1,28 @@
+<!--/*@thymesVar id="order" type="com.epam.rd.autocode.spring.project.dto.OrderDTO"*/-->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{orders.form.title}">Placing an order</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h2 th:text="#{orders.form.heading}">Order confirmation</h2>
+
+<form th:action="@{/api/v1/orders/add}" th:object="${order}" method="post">
+    <div>
+        <label><span th:text="#{orders.client}">Client</span>:</label>
+        <input type="email" th:field="*{clientEmail}" readonly />
+        <span th:if="${#fields.hasErrors('clientEmail')}" th:errors="*{clientEmail}" style="color:red;">Error</span>
+    </div>
+    <div>
+        <label><span th:text="#{orders.price}">Price</span>:</label>
+        <input type="number" step="0.01" name="price" th:value="${order.price}" readonly />
+        <span th:if="${#fields.hasErrors('price')}" th:errors="*{price}" style="color:red;">Error</span>
+    </div>
+    <button type="submit" th:text="#{orders.submit}">Confirm purchase</button>
+</form>
+</body>
+</html>

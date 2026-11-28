@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{profile.title}">User profile</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h2 th:text="#{profile.heading}">My profile</h2>
+
+<table border="1" style="border-collapse: collapse; min-width: 350px;">
+    <tr>
+        <th th:text="#{auth.name}">Name</th>
+        <td th:text="${user.name}">User Name</td>
+    </tr>
+    <tr>
+        <th th:text="#{auth.email}">Email</th>
+        <td th:text="${user.email}">user@example.com</td>
+    </tr>
+    <tr th:if="${!isEmployee}">
+        <th th:text="#{client.balance}">Balance</th>
+        <td th:text="${user.balance}">0.00</td>
+    </tr>
+    <tr th:if="${isEmployee}">
+        <th th:text="#{profile.phone}">Phone</th>
+        <td th:text="${user.phone}">+380000000000</td>
+    </tr>
+    <tr th:if="${isEmployee}">
+        <th th:text="#{profile.birthDate}">Birthdate</th>
+        <td th:text="${user.birthDate}">1990-01-01</td>
+    </tr>
+</table>
+
+<div style="margin-top: 20px; display: flex; gap: 15px; align-items: center;">
+    <a th:href="@{/profile/edit}" th:text="#{profile.editButton}">Edit profile</a>
+
+    <form sec:authorize="hasRole('CUSTOMER')"
+          th:action="@{/profile/delete}"
+          method="post"
+          th:data-confirm="#{profile.deleteConfirm}"
+          onsubmit="return confirm(this.getAttribute('data-confirm'));">
+        <button type="submit" style="color: red;" th:text="#{profile.deleteAccount}">Delete account</button>
+    </form>
+</div>
+</body>
+</html>

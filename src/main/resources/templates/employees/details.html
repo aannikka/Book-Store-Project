@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{employee.details.title}">Employee details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h1 th:text="#{employee.details.heading}">Employee details</h1>
+
+<div>
+    <p><strong><span th:text="#{auth.name}">Name</span>:</strong> <span th:text="${employee.name}">Jane Doe</span></p>
+    <p><strong><span th:text="#{auth.email}">Email</span>:</strong> <span th:text="${employee.email}">jane@example.com</span></p>
+    <p><strong><span th:text="#{employee.phone}">Phone</span>:</strong> <span th:text="${employee.phone}">+380123456789</span></p>
+    <p><strong><span th:text="#{employee.birthDate}">Birthdate</span>:</strong> <span th:text="${employee.birthDate}">2000-01-01</span></p>
+</div>
+
+<div>
+    <a th:href="@{/api/v1/employees/edit/{email}(email=${employee.email})}" th:text="#{common.edit}">Edit</a> |
+    <a th:href="@{/api/v1/employees}" th:text="#{common.back}">Back to list</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{auth.login.title}">Log in</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h2 th:text="#{auth.login.heading}">Authorization</h2>
+
+<div th:if="${param.error}" style="color:red;" th:text="#{auth.login.error}">
+    Incorrect email or password
+</div>
+
+<div th:if="${param.blocked}" style="color:red;" th:text="#{auth.login.blocked}">
+    Your account is blocked
+</div>
+
+<form th:action="@{/login}" method="post">
+    <div>
+        <label><span th:text="#{auth.email}">Email</span>:</label>
+        <input type="email" name="email" required />
+    </div>
+    <div>
+        <label><span th:text="#{auth.password}">Password</span>:</label>
+        <input type="password" name="password" required />
+    </div>
+    <button type="submit" th:text="#{auth.login.button}">Log in</button>
+</form>
+</body>
+</html>

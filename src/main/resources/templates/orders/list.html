@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{orders.title}">Orders</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h2 th:text="#{orders.heading}">List of orders</h2>
+
+<table border="1" style="width: 100%; border-collapse: collapse;">
+    <thead>
+    <tr>
+        <th th:if="${showId}" th:text="#{orders.id}">ID</th>
+        <th th:text="#{orders.client}">Client</th>
+        <th th:text="#{orders.books}">Books</th>
+        <th th:text="#{orders.date}">Date</th>
+        <th th:text="#{orders.price}">Price</th>
+        <th th:text="#{orders.status}">Status</th>
+        <th sec:authorize="hasRole('EMPLOYEE')" th:text="#{orders.actions}">Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="order : ${orders}">
+        <td th:if="${showId}" th:text="${order.id}">1</td>
+        <td th:text="${order.clientEmail}">client@test.com</td>
+        <td>
+            <ul style="margin: 0; padding-left: 18px;">
+                <li th:each="item : ${order.bookItems}"
+                    th:text="${item.bookName + ' (x' + item.quantity + ')'}">Book x1</li>
+            </ul>
+        </td>
+        <td th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}">01.01.2026 12:00</td>
+        <td th:text="${order.price}">100.00</td>
+        <td>
+            <span th:if="${order.employeeEmail != null}" style="color: green;"
+                  th:text="#{orders.status.confirmed} + ' (' + ${order.employeeEmail} + ')'">Confirmed</span>
+            <span th:if="${order.employeeEmail == null}" style="color: orange;"
+                  th:text="#{orders.status.pending}">Awaiting confirmation</span>
+        </td>
+        <td sec:authorize="hasRole('EMPLOYEE')">
+            <form th:if="${showId and order.employeeEmail == null}"
+                  th:action="@{/api/v1/orders/confirm/{id}(id=${order.id})}" method="post">
+                <button type="submit" th:text="#{orders.confirm}">Confirm</button>
+            </form>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(orders)}">
+        <td colspan="7" style="text-align: center; color: gray; padding: 15px;" th:text="#{orders.empty}">There are no orders yet</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

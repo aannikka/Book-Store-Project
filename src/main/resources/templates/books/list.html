@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{book.list.title}">Book Store</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h1 th:text="#{book.list.heading}">Book Catalog</h1>
+
+<div sec:authorize="hasRole('ROLE_EMPLOYEE')">
+    <a th:href="@{/api/v1/books/add}" th:text="#{book.add.button}">+ Add Book</a>
+</div>
+
+<div class="filter-section" style="margin: 20px 0; padding: 15px; border: 1px solid #ccc; background-color: #f9f9f9;">
+    <h3 th:text="#{book.filter.heading}">Search Filters</h3>
+    <form th:action="@{/api/v1/books}" th:object="${bookFilter}" method="get">
+        <table style="width: 100%; border-collapse: separate; border-spacing: 10px;">
+            <tr>
+                <td>
+                    <label th:text="#{book.filter.name}">Title:</label><br/>
+                    <input type="text" th:field="*{name}" th:placeholder="#{book.filter.name.placeholder}"/>
+                </td>
+                <td>
+                    <label th:text="#{book.filter.author}">Author:</label><br/>
+                    <input type="text" th:field="*{author}" th:placeholder="#{book.filter.author.placeholder}"/>
+                </td>
+                <td>
+                    <label th:text="#{book.filter.genre}">Genre:</label><br/>
+                    <input type="text" th:field="*{genre}" th:placeholder="#{book.filter.genre.placeholder}"/>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label th:text="#{book.filter.ageGroup}">Age Group:</label><br/>
+                    <select th:field="*{ageGroup}" style="min-width: 150px;">
+                        <option value="" th:text="#{book.filter.ageGroup.all}">All ages</option>
+                        <option th:each="age : ${T(com.epam.rd.autocode.spring.project.model.enums.AgeGroup).values()}"
+                                th:value="${age.name()}"
+                                th:text="#{'ageGroup.' + ${age.name()}}">CHILD</option>
+                    </select>
+                </td>
+                <td>
+                    <label th:text="#{book.filter.language}">Language:</label><br/>
+                    <select th:field="*{language}" style="min-width: 150px;">
+                        <option value="" th:text="#{book.filter.language.all}">All languages</option>
+                        <option th:each="lang : ${T(com.epam.rd.autocode.spring.project.model.enums.Language).values()}"
+                                th:value="${lang.name()}"
+                                th:text="#{'language.' + ${lang.name()}}">ENGLISH</option>
+                    </select>
+                </td>
+                <td>
+                    <label th:text="#{book.filter.publicationDate}">Publication Date:</label><br/>
+                    <input type="date" th:field="*{publicationDate}"/>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label th:text="#{book.filter.priceRange}">Price from / to:</label><br/>
+                    <input type="number" step="0.01" th:field="*{priceFrom}" style="width: 80px;" placeholder="0.00"/>
+                    —
+                    <input type="number" step="0.01" th:field="*{priceTo}" style="width: 80px;" placeholder="9999"/>
+                </td>
+                <td>
+                    <label th:text="#{book.filter.pagesRange}">Pages from / to:</label><br/>
+                    <input type="number" th:field="*{pagesFrom}" style="width: 80px;" placeholder="0"/>
+                    —
+                    <input type="number" th:field="*{pagesTo}" style="width: 80px;" placeholder="2000"/>
+                </td>
+                <td style="vertical-align: bottom;">
+                    <button type="submit" style="padding: 5px 15px;" th:text="#{book.filter.apply}">Apply Filter</button>
+                    <a th:href="@{/api/v1/books}" style="margin-left: 10px; text-decoration: none; color: #555;" th:text="#{book.filter.reset}">Reset</a>
+                </td>
+            </tr>
+        </table>
+    </form>
+</div>
+
+<table border="1" style="width: 100%; margin-top: 20px;">
+    <thead>
+    <tr>
+        <th th:text="#{book.name}">Title</th>
+        <th th:text="#{book.author}">Author</th>
+        <th th:text="#{book.genre}">Genre</th>
+        <th th:text="#{book.price}">Price</th>
+        <th th:text="#{book.actions}">Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="book : ${books}">
+        <td>
+            <a th:href="@{/api/v1/books/{name}(name=${book.name})}" th:text="${book.name}">Name</a>
+        </td>
+        <td th:text="${book.author}">Author</td>
+        <td th:text="${book.genre}">Genre</td>
+        <td th:text="${book.price}">0.00</td>
+        <td>
+            <form sec:authorize="hasRole('ROLE_CUSTOMER')" th:action="@{/cart/add}" method="post" style="display:inline;">
+                <input type="hidden" name="bookName" th:value="${book.name}"/>
+                <button type="submit" th:text="#{book.buy}">Add to Cart</button>
+            </form>
+
+            <div sec:authorize="hasRole('ROLE_EMPLOYEE')" style="display:inline;">
+                <a th:href="@{/api/v1/books/edit/{name}(name=${book.name})}" th:text="#{common.edit}">Edit</a>
+                <form th:action="@{/api/v1/books/delete/{name}(name=${book.name})}" method="post" style="display:inline;">
+                    <button type="submit" th:text="#{common.delete}">Delete</button>
+                </form>
+            </div>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(books)}">
+        <td colspan="5" style="text-align: center; padding: 20px; color: gray;" th:text="#{book.list.empty}">
+            No books found matching the selected filters.
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<div th:if="${page.totalPages > 1}" style="margin-top: 20px; text-align: center; font-family: Arial, sans-serif;">
+    <div style="display: inline-block; margin: 20px 0;">
+
+        <a th:if="${!page.first}"
+           th:href="@{/api/v1/books(page=${page.number - 1}, name=${bookFilter.name}, author=${bookFilter.author}, genre=${bookFilter.genre}, ageGroup=${bookFilter.ageGroup != null ? bookFilter.ageGroup.name() : ''}, language=${bookFilter.language != null ? bookFilter.language.name() : ''}, priceFrom=${bookFilter.priceFrom}, priceTo=${bookFilter.priceTo}, pagesFrom=${bookFilter.pagesFrom}, pagesTo=${bookFilter.pagesTo})}"
+           style="padding: 6px 12px; margin-right: 5px; border: 1px solid #ddd; text-decoration: none; color: #337ab7;"
+           th:text="#{pagination.prev}">« Previous</a>
+
+        <span th:if="${page.first}"
+              style="padding: 6px 12px; margin-right: 5px; border: 1px solid #ddd; color: #777; background-color: #eee; cursor: not-allowed;"
+              th:text="#{pagination.prev}">« Previous</span>
+
+        <th:block th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
+            <a th:if="${page.number != i}"
+               th:href="@{/api/v1/books(page=${i}, name=${bookFilter.name}, author=${bookFilter.author}, genre=${bookFilter.genre}, ageGroup=${bookFilter.ageGroup != null ? bookFilter.ageGroup.name() : ''}, language=${bookFilter.language != null ? bookFilter.language.name() : ''}, priceFrom=${bookFilter.priceFrom}, priceTo=${bookFilter.priceTo}, pagesFrom=${bookFilter.pagesFrom}, pagesTo=${bookFilter.pagesTo})}"
+               th:text="${i + 1}"
+               style="padding: 6px 12px; margin-right: 5px; border: 1px solid #ddd; text-decoration: none; color: #337ab7;">1</a>
+
+            <span th:if="${page.number == i}" th:text="${i + 1}" style="padding: 6px 12px; margin-right: 5px; border: 1px solid #ddd; background-color: #337ab7; color: white; font-weight: bold;">1</span>
+        </th:block>
+
+        <a th:if="${!page.last}"
+           th:href="@{/api/v1/books(page=${page.number + 1}, name=${bookFilter.name}, author=${bookFilter.author}, genre=${bookFilter.genre}, ageGroup=${bookFilter.ageGroup != null ? bookFilter.ageGroup.name() : ''}, language=${bookFilter.language != null ? bookFilter.language.name() : ''}, priceFrom=${bookFilter.priceFrom}, priceTo=${bookFilter.priceTo}, pagesFrom=${bookFilter.pagesFrom}, pagesTo=${bookFilter.pagesTo})}"
+           style="padding: 6px 12px; margin-left: 5px; border: 1px solid #ddd; text-decoration: none; color: #337ab7;"
+           th:text="#{pagination.next}">Next »</a>
+
+        <span th:if="${page.last}"
+              style="padding: 6px 12px; margin-left: 5px; border: 1px solid #ddd; color: #777; background-color: #eee; cursor: not-allowed;"
+              th:text="#{pagination.next}">Next »</span>
+
+    </div>
+</div>
+
+</body>
+</html>
