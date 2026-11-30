@@ -51,7 +51,17 @@ public class GlobalExceptionHandler {
     public String handleApiException(ApiException ex, Model model) {
         log.warn("Business error [{}]: {}", ex.getErrorCode(), ex.getMessage());
         model.addAttribute("status", 400);
-        model.addAttribute("message", ex.getMessage());
+
+        String key = (ex.getErrorCode() != null && !ex.getErrorCode().isBlank())
+                ? "error." + ex.getErrorCode()
+                : ex.getMessage();
+        String localizedMessage = messageSource.getMessage(
+                key,
+                null,
+                ex.getMessage(),
+                LocaleContextHolder.getLocale()
+        );
+        model.addAttribute("message", localizedMessage != null ? localizedMessage : ex.getMessage());
         return "error";
     }
 
